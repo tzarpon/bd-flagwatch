@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BD FlagWatch</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f8f9fa;color:#1a1a1a;min-height:100vh}
+:root{--g:#1d9e75;--gbg:#e1f5ee;--gt:#0f6e56;--red:#e24b4a;--rbg:#fcebeb;--rt:#a32d2d;--abg:#faeeda;--at:#633806}
+.app{max-width:820px;margin:0 auto;padding:0 0 2rem}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:11px 18px;border-bottom:1px solid #e5e5e5;background:#fff;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.logo-badge{background:#006a4e;color:#fff;border-radius:6px;padding:3px 8px;font-size:12px}
+.logo-dot{width:8px;height:8px;background:#f42a41;border-radius:50%}
+.nav-tabs{display:flex;gap:2px}
+.tab{background:none;border:none;padding:6px 14px;font-size:13px;border-radius:8px;cursor:pointer;color:#666}
+.tab:hover{background:#f0f0f0}
+.tab.active{background:#f0f0f0;color:#1a1a1a;font-weight:500}
+.tab .badge{display:inline-flex;align-items:center;justify-content:center;background:var(--abg);color:var(--at);border-radius:10px;font-size:10px;font-weight:500;min-width:16px;height:16px;padding:0 4px;margin-left:5px}
+.view{display:none}.view.active{display:block}
+.hero{background:#f0f7f4;padding:2rem 18px 1.5rem;border-bottom:1px solid #e5e5e5;position:relative;overflow:hidden}
+.hero-bg{position:absolute;top:0;left:0;bottom:0;width:80px;background:#006a4e;opacity:0.07}
+.hero-tag{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid #e5e5e5;border-radius:20px;padding:3px 10px;font-size:11px;color:#666;margin-bottom:12px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--g);display:inline-block;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:22px;font-weight:700;line-height:1.25;margin-bottom:6px}
+.hero h1 .g{color:var(--g)}.hero h1 .r{color:var(--red)}
+.hero-sub{font-size:13px;color:#555;line-height:1.6;max-width:480px;margin-bottom:16px}
+.hero-actions{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.btn-cta{background:#006a4e;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:500;cursor:pointer}
+.btn-cta:hover{background:#005a40}
+.btn-outline{background:#fff;color:#1a1a1a;border:1px solid #ddd;border-radius:8px;padding:9px 18px;font-size:13px;cursor:pointer}
+.btn-outline:hover{background:#f5f5f5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:#fff;border:1px solid #e5e5e5;border-radius:8px;padding:10px 14px;text-align:center}
+.stat-n{font-size:20px;font-weight:700}.stat-n.g{color:var(--g)}.stat-n.r{color:var(--red)}
+.stat-l{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.section{padding:1.25rem 18px}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-size:14px;font-weight:600}
+.sec-sub{font-size:12px;color:#888;margin-top:1px}
+.live-pill{display:inline-flex;align-items:center;gap:4px;background:var(--gbg);color:var(--gt);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:500}
+.search-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.si{position:relative;flex:1;min-width:140px}
+.si input{width:100%;border:1px solid #ddd;border-radius:8px;background:#fff;padding:7px 10px 7px 30px;font-size:13px}
+.si input:focus{outline:none;border-color:var(--g)}
+.si-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#999}
+select{border:1px solid #ddd;border-radius:8px;background:#fff;padding:7px 10px;font-size:13px}
+select:focus{outline:none}
+.cc{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;gap:12px}
+.cc:hover{border-color:#ccc}
+.rank{font-size:12px;font-weight:500;color:#888;min-width:18px;text-align:center}
+.rank.top{color:var(--g)}
+.ci{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ci.g{background:var(--gbg)}.ci.r{background:var(--rbg)}
+.cm{flex:1;min-width:0}
+.cn{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd{font-size:11px;color:#888;margin-top:1px}
+.bw{flex:1.2;min-width:70px}
+.bt{height:5px;background:#f0f0f0;border-radius:4px;overflow:hidden;display:flex;margin-bottom:3px}
+.bg2{height:100%;background:var(--g)}.br2{height:100%;background:var(--red)}
+.bl{display:flex;justify-content:space-between;font-size:10px}
+.bl .gl{color:var(--gt)}.bl .rl{color:var(--rt)}
+.fc{display:flex;gap:8px;flex-shrink:0}
+.fcg{font-size:12px;font-weight:600;color:var(--g)}
+.fcr{font-size:12px;font-weight:600;color:var(--red)}
+.form-wrap{padding:1.25rem 18px 2rem}
+.form-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:18px}
+.form-hdr-title{font-size:14px;font-weight:600}
+.form-hdr-sub{font-size:12px;color:#888;margin-top:3px;margin-bottom:14px}
+.notice{background:var(--abg);border:1px solid #f0c060;border-radius:8px;padding:10px 14px;font-size:12px;color:var(--at);margin-bottom:14px;line-height:1.5}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:11px;color:#888;font-weight:500;margin-bottom:4px}
+.fg input,.fg select,.fg textarea{width:100%;border:1px solid #ddd;border-radius:8px;background:#f9f9f9;padding:7px 10px;font-size:13px;font-family:inherit}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--g);background:#fff}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.crit-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.crit{background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between}
+.crit-lbl{font-size:12px}
+.crit-btns{display:flex;gap:5px}
+.fb{border:1px solid #ddd;border-radius:5px;padding:3px 8px;font-size:11px;cursor:pointer;background:#fff;transition:all .1s}
+.fb:hover{transform:scale(1.05)}
+.fb.ag{background:var(--gbg);border-color:var(--g);color:var(--gt)}
+.fb.ar{background:var(--rbg);border-color:var(--red);color:var(--rt)}
+.sumbar{background:#f9f9f9;border-radius:8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;margin:10px 0;font-size:12px}
+.sum-l{display:flex;gap:10px}
+.sg{color:var(--g);font-weight:600}.sr{color:var(--red);font-weight:600}.sc2{color:#888}
+.verdict{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.verdict.g{background:var(--gbg);color:var(--gt)}.verdict.r{background:var(--rbg);color:var(--rt)}
+.sub-btn{width:100%;background:#006a4e;color:#fff;border:none;border-radius:8px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;margin-top:12px}
+.sub-btn:hover{background:#005a40}
+.sub-btn:disabled{background:#aaa;cursor:not-allowed}
+.admin-bar{background:#1a1a2e;color:#aaa;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.admin-badge{background:#2a2a4e;color:#7a8aaa;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:500}
+.admin-logout{background:none;border:1px solid #444;border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer;color:#aaa}
+.atabs{display:flex;gap:2px;margin-bottom:14px}
+.atab{background:none;border:none;padding:5px 12px;font-size:12px;border-radius:8px;cursor:pointer;color:#888}
+.atab.active{background:#f0f0f0;color:#1a1a1a;font-weight:500}
+.atab .ab{display:inline-flex;align-items:center;justify-content:center;background:var(--abg);color:var(--at);border-radius:10px;font-size:10px;min-width:15px;height:15px;padding:0 4px;margin-left:4px}
+.qc{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:14px 16px;margin-bottom:8px}
+.qc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.qc-name{font-size:14px;font-weight:600}
+.qc-meta{font-size:11px;color:#888;margin-top:2px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:500}
+.pill.pending{background:var(--abg);color:var(--at)}
+.pill.approved{background:var(--gbg);color:var(--gt)}
+.pill.rejected{background:var(--rbg);color:var(--rt)}
+.qc-body{border-top:1px solid #f0f0f0;padding-top:10px}
+.cs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.csi{font-size:11px;padding:2px 8px;border-radius:20px;background:#f5f5f5;color:#555}
+.csi.g{background:var(--gbg);color:var(--gt)}.csi.r{background:var(--rbg);color:var(--rt)}
+.qc-cmt{font-size:12px;color:#888;font-style:italic;margin-bottom:10px;line-height:1.5}
+.qc-acts{display:flex;gap:8px}
+.btn-app{background:var(--gbg);color:var(--gt);border:1px solid var(--g);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer}
+.btn-app:hover{background:#c0dd97}
+.btn-rej{background:var(--rbg);color:var(--rt);border:1px solid var(--red);border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer}
+.btn-rej:hover{background:#f7c1c1}
+.btn-undo{background:#f5f5f5;color:#666;border:1px solid #ddd;border-radius:8px;padding:6px 12px;font-size:11px;cursor:pointer}
+.login-wrap{padding:2rem 18px;display:flex;justify-content:center}
+.login-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:24px;width:100%;max-width:340px}
+.login-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.login-sub{font-size:12px;color:#888;margin-bottom:18px}
+.login-err{background:var(--rbg);color:var(--rt);border-radius:8px;padding:8px 12px;font-size:12px;margin-bottom:12px;display:none}
+.loading{text-align:center;padding:30px 20px;color:#888;font-size:13px}
+.empty{text-align:center;padding:30px 20px;color:#888;font-size:13px}
+footer{border-top:1px solid #e5e5e5;padding:12px 18px;font-size:11px;color:#aaa;text-align:center}
+.toast{position:fixed;bottom:20px;right:20px;background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:8px;font-size:12px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}.fg2,.crit-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="nav">
+    <div class="logo">
+      <span class="logo-badge">BD</span>FlagWatch<span class="logo-dot"></span>
+    </div>
+    <div class="nav-tabs">
+      <button class="tab active" onclick="showV('public')" id="tab-public">Home</button>
+      <button class="tab" onclick="showV('submit')" id="tab-submit">Submit review</button>
+      <button class="tab" onclick="showV('admin-gate')" id="tab-admin">Admin <span class="badge" id="pbadge" style="display:none">0</span></button>
+    </div>
+  </div>
+
+  <div class="view active" id="view-public">
+    <div class="hero">
+      <div class="hero-bg"></div>
+      <div style="position:relative;z-index:1">
+        <div class="hero-tag"><span class="pulse"></span>Community transparency</div>
+        <h1>Rate companies.<br><span class="g">Raise green flags.</span> <span class="r">Expose red flags.</span></h1>
+        <p class="hero-sub">Reviews appear after admin approval — keeping the leaderboard reliable and spam-free.</p>
+        <div class="hero-actions">
+          <button class="btn-cta" onclick="showV('submit')">Submit a review</button>
+          <button class="btn-outline" onclick="document.getElementById('lb').scrollIntoView({behavior:'smooth'})">View leaderboard</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-n" id="s-rev">—</div><div class="stat-l">Reviews</div></div>
+          <div class="stat"><div class="stat-n" id="s-co">—</div><div class="stat-l">Companies</div></div>
+          <div class="stat"><div class="stat-n g" id="s-gf">—</div><div class="stat-l">Green flags</div></div>
+          <div class="stat"><div class="stat-n r" id="s-rf">—</div><div class="stat-l">Red flags</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="section" id="lb">
+      <div class="sec-hdr">
+        <div><div class="sec-title">Company leaderboard</div><div class="sec-sub">Approved reviews only</div></div>
+        <span class="live-pill"><span class="pulse"></span>Live</span>
+      </div>
+      <div class="search-row">
+        <div class="si">
+          <svg class="si-icon" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.2"/><path d="M10.5 10.5l2.5 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <input type="text" placeholder="Search companies..." id="lb-s" oninput="renderLB()">
+        </div>
+        <select id="lb-f" onchange="renderLB()"><option value="">All industries</option></select>
+      </div>
+      <div id="lb-list"><div class="loading">Loading leaderboard...</div></div>
+    </div>
+  </div>
+
+  <div class="view" id="view-submit">
+    <div class="form-wrap">
+      <div class="form-card">
+        <div class="form-hdr-title">Submit your review</div>
+        <div class="form-hdr-sub">Rate at least 3 criteria. Your review appears after admin approval.</div>
+        <div class="notice">Your review enters a moderation queue. The admin will approve or reject it before it appears publicly.</div>
+        <div class="fg2">
+          <div class="fg" style="margin-bottom:0"><label>Company name *</label><input type="text" id="f-co" placeholder="e.g. Grameenphone" maxlength="200"></div>
+          <div class="fg" style="margin-bottom:0"><label>Industry *</label>
+            <select id="f-ind"><option value="">Select industry</option>
+            <option>Telecommunications</option><option>Banking & Finance</option><option>Technology</option>
+            <option>Garments & Textiles</option><option>Healthcare</option><option>Energy</option>
+            <option>Retail & E-commerce</option><option>Media & Publishing</option><option>Education</option>
+            <option>Real Estate</option><option>FMCG</option><option>NGO / Development</option><option>Other</option></select>
+          </div>
+        </div>
+        <div class="fg"><label>Your name (optional)</label><input type="text" id="f-nm" placeholder="Anonymous" maxlength="100"></div>
+        <div class="fg">
+          <label>Rate by criteria * <small style="font-weight:400;color:#888">(at least 3)</small></label>
+          <div class="crit-grid" id="crit-grid"></div>
+        </div>
+        <div class="sumbar" id="sumbar" style="display:none">
+          <div class="sum-l"><span class="sg" id="sum-g">0 Green</span><span class="sr" id="sum-r">0 Red</span><span class="sc2" id="sum-c">0/8</span></div>
+          <span class="verdict" id="verd"></span>
+        </div>
+        <div class="fg">
+          <label>Additional comments</label>
+          <textarea id="f-cmt" rows="3" placeholder="Share your experience..." maxlength="2000" oninput="document.getElementById('cmt-ct').textContent=this.value.length"></textarea>
+          <div style="font-size:10px;color:#888;text-align:right;margin-top:2px"><span id="cmt-ct">0</span>/2000</div>
+        </div>
+        <button class="sub-btn" id="sub-btn" onclick="submitReview()">Submit for review</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-admin-gate">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-title">Admin login</div>
+        <div class="login-sub">Enter your admin password to access the moderation queue.</div>
+        <div class="login-err" id="login-err">Wrong password. Try again.</div>
+        <div class="fg"><label>Password</label><input type="password" id="admin-pw" placeholder="Enter admin password" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+        <button class="sub-btn" onclick="adminLogin()" style="margin-top:4px">Sign in</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="view" id="view-admin">
+    <div class="admin-bar">
+      <div style="display:flex;align-items:center;gap:8px"><span class="admin-badge">ADMIN</span> Moderation queue</div>
+      <button class="admin-logout" onclick="adminLogout()">Sign out</button>
+    </div>
+    <div class="section">
+      <div class="atabs">
+        <button class="atab active" onclick="setATab('pending')" id="atab-pending">Pending <span class="ab" id="atab-cnt">0</span></button>
+        <button class="atab" onclick="setATab('approved')" id="atab-approved">Approved</button>
+        <button class="atab" onclick="setATab('rejected')" id="atab-rejected">Rejected</button>
+      </div>
+      <div id="queue-list"></div>
+    </div>
+  </div>
+
+  <footer>BD FlagWatch — Community-driven company transparency for Bangladesh 🇧🇩</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL   = 'https://script.google.com/macros/s/AKfycbyvjcTcFocwTTuNoFbxehVP9Q3ciCObdD_IFkvtszcQ2Q0tqqV3lbMvMswIppTWF_wHuA/exec';
+const ADMIN_PASS = 'Pizzacolpad@2020';
+
+const CRIT = [
+  {id:'pay',label:'Salary & pay'},{id:'wlb',label:'Work-life balance'},
+  {id:'mgmt',label:'Management'},{id:'culture',label:'Company culture'},
+  {id:'growth',label:'Career growth'},{id:'ethics',label:'Business ethics'},
+  {id:'diversity',label:'Diversity & inclusion'},{id:'benefits',label:'Benefits & perks'}
+];
+
+let approvedReviews = [];
+let ratings = CRIT.map(c=>({criterion:c.id,flag:null}));
+let adminQueue = [];
+let adminTab = 'pending';
+let adminPass = '';
+
+async function init() {
+  buildCritGrid();
+  try {
+    const res = await fetch(API_URL + '?action=getApproved');
+    approvedReviews = await res.json();
+    if (!Array.isArray(approvedReviews)) approvedReviews = [];
+  } catch(e) { approvedReviews = []; }
+  updateStats();
+  renderLB();
+}
+
+function getCompanies() {
+  const map = {};
+  approvedReviews.forEach(r => {
+    const k = r.companyName.toLowerCase();
+    if (!map[k]) map[k] = {name:r.companyName,industry:r.industry,green:0,red:0,total:0};
+    map[k].total++;
+    if (r.overallFlag === 'green') map[k].green++; else map[k].red++;
+  });
+  return Object.values(map).sort((a,b) => (b.green/b.total) - (a.green/a.total));
+}
+
+function updateStats() {
+  const co = getCompanies();
+  document.getElementById('s-rev').textContent = approvedReviews.length;
+  document.getElementById('s-co').textContent = co.length;
+  document.getElementById('s-gf').textContent = approvedReviews.filter(r=>r.overallFlag==='green').length;
+  document.getElementById('s-rf').textContent = approvedReviews.filter(r=>r.overallFlag==='red').length;
+}
+
+function renderLB() {
+  const search = (document.getElementById('lb-s').value||'').toLowerCase();
+  const ind = document.getElementById('lb-f').value;
+  const companies = getCompanies();
+  const sel = document.getElementById('lb-f');
+  const industries = [...new Set(approvedReviews.map(r=>r.industry))];
+  const cv = sel.value;
+  sel.innerHTML = '<option value="">All industries</option>';
+  industries.forEach(i => { const o = document.createElement('option'); o.value=i; o.textContent=i; sel.appendChild(o); });
+  sel.value = cv;
+  const filtered = companies.filter(c => c.name.toLowerCase().includes(search) && (!ind||c.industry===ind));
+  const list = document.getElementById('lb-list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">' + (companies.length ? 'No companies match.' : 'No approved reviews yet. Be the first!') + '</div>';
+    return;
+  }
+  list.innerHTML = filtered.map((c,i) => {
+    const gp = Math.round((c.green/c.total)*100), rp = 100-gp, isG = c.green >= c.red;
+    return `<div class="cc"><span class="rank ${i<3?'top':''}">${i+1}</span>
+    <div class="ci ${isG?'g':'r'}">${isG?'🟢':'🔴'}</div>
+    <div class="cm"><div class="cn">${c.name}</div><div class="cd">${c.industry} · ${c.total} review${c.total!==1?'s':''}</div></div>
+    <div class="bw"><div class="bt"><div class="bg2" style="width:${gp}%"></div><div class="br2" style="width:${rp}%"></div></div>
+    <div class="bl"><span class="gl">${gp}% green</span><span class="rl">${rp}% red</span></div></div>
+    <div class="fc"><span class="fcg">+${c.green}</span><span class="fcr">-${c.red}</span></div></div>`;
+  }).join('');
+}
+
+function buildCritGrid() {
+  document.getElementById('crit-grid').innerHTML = CRIT.map(c =>
+    `<div class="crit"><span class="crit-lbl">${c.label}</span>
+    <div class="crit-btns">
+    <button class="fb" id="g-${c.id}" onclick="setFlag('${c.id}','green')">👍</button>
+    <button class="fb" id="r-${c.id}" onclick="setFlag('${c.id}','red')">👎</button>
+    </div></div>`).join('');
+}
+
+function setFlag(id, flag) {
+  const r = ratings.find(x=>x.criterion===id);
+  r.flag = r.flag === flag ? null : flag;
+  CRIT.forEach(c => {
+    const rt = ratings.find(x=>x.criterion===c.id);
+    document.getElementById('g-'+c.id).className = 'fb' + (rt.flag==='green'?' ag':'');
+    document.getElementById('r-'+c.id).className = 'fb' + (rt.flag==='red'?' ar':'');
+  });
+  updateSum();
+}
+
+function updateSum() {
+  const gc = ratings.filter(r=>r.flag==='green').length;
+  const rc = ratings.filter(r=>r.flag==='red').length;
+  const tot = gc+rc;
+  const sb = document.getElementById('sumbar');
+  if (!tot) { sb.style.display='none'; return; }
+  sb.style.display='flex';
+  document.getElementById('sum-g').textContent = gc+' Green';
+  document.getElementById('sum-r').textContent = rc+' Red';
+  document.getElementById('sum-c').textContent = tot+'/8 rated';
+  const v = document.getElementById('verd'), isG = gc >= rc;
+  v.textContent = isG ? 'Overall: Green flag' : 'Overall: Red flag';
+  v.className = 'verdict ' + (isG?'g':'r');
+}
+
+async function submitReview() {
+  const co = document.getElementById('f-co').value.trim();
+  const ind = document.getElementById('f-ind').value;
+  const nm = document.getElementById('f-nm').value.trim();
+  const cmt = document.getElementById('f-cmt').value.trim();
+  const rated = ratings.filter(r=>r.flag!==null);
+  if (!co) { toast('Please enter a company name'); return; }
+  if (!ind) { toast('Please select an industry'); return; }
+  if (rated.length < 3) { toast('Please rate at least 3 criteria'); return; }
+  const gc = rated.filter(r=>r.flag==='green').length;
+  const rc = rated.filter(r=>r.flag==='red').length;
+  const btn = document.getElementById('sub-btn');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify({
+        action: 'submitReview',
+        companyName: co.slice(0,200), industry: ind,
+        reviewerName: nm || 'Anonymous',
+        ratings: ratings.map(r=>({...r})),
+        comments: cmt.slice(0,2000),
+        overallFlag: gc >= rc ? 'green' : 'red'
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      toast('Review submitted! Pending admin approval.');
+      document.getElementById('f-co').value='';
+      document.getElementById('f-ind').value='';
+      document.getElementById('f-nm').value='';
+      document.getElementById('f-cmt').value='';
+      document.getElementById('cmt-ct').textContent='0';
+      ratings = CRIT.map(c=>({criterion:c.id,flag:null}));
+      buildCritGrid(); updateSum();
+      showV('public');
+    } else { toast('Error submitting. Try again.'); }
+  } catch(e) { toast('Network error. Check connection.'); }
+  btn.disabled = false; btn.textContent = 'Submit for review';
+}
+
+async function adminLogin() {
+  const pw = document.getElementById('admin-pw').value;
+  document.getElementById('login-err').style.display='none';
+  const btn = document.querySelector('#view-admin-gate .sub-btn');
+  btn.textContent = 'Signing in...'; btn.disabled = true;
+  try {
+    const res = await fetch(API_URL + '?action=getQueue&pass=' + encodeURIComponent(pw));
+    const data = await res.json();
+    if (data.error) {
+      document.getElementById('login-err').style.display='block';
+    } else {
+      adminPass = pw;
+      adminQueue = Array.isArray(data) ? data : [];
+      document.getElementById('admin-pw').value = '';
+      const pn = adminQueue.filter(q=>q.status==='pending').length;
+      document.getElementById('pbadge').textContent = pn;
+      document.getElementById('pbadge').style.display = pn ? 'inline-flex' : 'none';
+      document.getElementById('atab-cnt').textContent = pn;
+      showV('admin', true);
+      renderQueue();
+    }
+  } catch(e) { toast('Network error.'); }
+  btn.textContent = 'Sign in'; btn.disabled = false;
+}
+
+function adminLogout() { adminPass=''; adminQueue=[]; showV('admin-gate'); }
+
+function setATab(t) {
+  adminTab = t;
+  ['pending','approved','rejected'].forEach(x => {
+    document.getElementById('atab-'+x).className='atab'+(x===t?' active':'');
+  });
+  renderQueue();
+}
+
+function renderQueue() {
+  const items = adminQueue.filter(q=>q.status===adminTab);
+  const list = document.getElementById('queue-list');
+  if (!items.length) { list.innerHTML='<div class="empty">No '+adminTab+' reviews.</div>'; return; }
+  list.innerHTML = items.map(q => {
+    const gc = q.ratings.filter(r=>r.flag==='green').length;
+    const rc2 = q.ratings.filter(r=>r.flag==='red').length;
+    const pills = q.ratings.filter(r=>r.flag).map(r => {
+      const c = CRIT.find(x=>x.id===r.criterion);
+      return `<span class="csi ${r.flag==='green'?'g':'r'}">${c?c.label:r.criterion}</span>`;
+    }).join('');
+    const dt = new Date(q.submittedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+    let acts = q.status==='pending'
+      ? `<button class="btn-app" onclick="approveR('${q.id}')">Approve</button><button class="btn-rej" onclick="rejectR('${q.id}')">Reject</button>`
+      : `<button class="btn-undo" onclick="undoR('${q.id}')">Undo</button>`;
+    return `<div class="qc">
+      <div class="qc-top">
+        <div><div class="qc-name">${q.companyName}</div><div class="qc-meta">${q.industry} · ${q.reviewerName} · ${dt}</div></div>
+        <div><span class="pill ${q.status}">${q.status}</span> <span style="font-size:11px;font-weight:600;color:${q.overallFlag==='green'?'var(--g)':'var(--red)'}">${q.overallFlag==='green'?'🟢':'🔴'} ${gc}G/${rc2}R</span></div>
+      </div>
+      <div class="qc-body">
+        <div class="cs">${pills}</div>
+        ${q.comments?`<div class="qc-cmt">"${q.comments.slice(0,200)}"</div>`:''}
+        <div class="qc-acts">${acts}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function approveR(id) {
+  try {
+    const res = await fetch(API_URL + '?action=approve&id=' + id + '&pass=' + encodeURIComponent(adminPass));
+    const data = await res.json();
+    if (data.success) {
+      const idx = adminQueue.findIndex(q=>q.id===id);
+      if (idx >= 0) adminQueue[idx].status = 'approved';
+      const approved = adminQueue.find(q=>q.id===id);
+      if (approved) approvedReviews.push(approved);
+      updateStats(); renderLB();
+      const pn = adminQueue.filter(q=>q.status==='pending').length;
+      document.getElementById('pbadge').textContent = pn;
+      document.getElementById('pbadge').style.display = pn ? 'inline-flex' : 'none';
+      document.getElementById('atab-cnt').textContent = pn;
+      renderQueue();
+      toast('Review approved and published!');
+    }
+  } catch(e) { toast('Network error.'); }
+}
+
+async function rejectR(id) {
+  try {
+    const res = await fetch(API_URL + '?action=reject&id=' + id + '&pass=' + encodeURIComponent(adminPass));
+    const data = await res.json();
+    if (data.success) {
+      const idx = adminQueue.findIndex(q=>q.id===id);
+      if (idx >= 0) adminQueue[idx].status = 'rejected';
+      renderQueue();
+      toast('Review rejected.');
+    }
+  } catch(e) { toast('Network error.'); }
+}
+
+function undoR(id) {
+  const idx = adminQueue.findIndex(q=>q.id===id);
+  if (idx < 0) return;
+  adminQueue[idx].status = 'pending';
+  approvedReviews = approvedReviews.filter(r=>r.id!==id);
+  updateStats(); renderLB(); renderQueue();
+  toast('Moved back to pending.');
+}
+
+function showV(v, skipGate) {
+  ['public','submit','admin-gate','admin'].forEach(x => {
+    document.getElementById('view-'+x).classList.toggle('active', x===v);
+  });
+  ['public','submit','admin-gate'].forEach(x => {
+    const tid = 'tab-' + (x==='admin-gate'?'admin':x);
+    const el = document.getElementById(tid);
+    if (el) el.classList.toggle('active', x===v||(v==='admin'&&x==='admin-gate'));
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+init();
+</script>
+</body>
+</html>
